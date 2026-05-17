@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  namespace: k8s-kcna-demo
+  labels:
+    app: task-notes
+    component: frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: task-notes
+    component: frontend
+  ports:
+    - port: 80
+      targetPort: 80

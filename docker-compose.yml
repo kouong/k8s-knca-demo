@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: task-notes-postgres
+    environment:
+      POSTGRES_DB: tasknotes
+      POSTGRES_USER: taskuser
+      POSTGRES_PASSWORD: taskpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      demo-network:
+        aliases:
+          - postgres-service
+
+  backend:
+    build:
+      context: ./backend
+    image: k8s-kcna-demo-backend:local
+    container_name: task-notes-backend
+    depends_on:
+      - postgres
+    environment:
+      APP_ENV: compose
+      DB_HOST: postgres-service
+      DB_PORT: 5432
+      DB_NAME: tasknotes
+      DB_USER: taskuser
+      DB_PASSWORD: taskpassword
+    command: ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    networks:
+      demo-network:
+        aliases:
+          - backend-service
+
+  frontend:
+    build:
+      context: ./frontend
+    image: k8s-kcna-demo-frontend:local
+    container_name: task-notes-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    networks:
+      - demo-network
+
+volumes:
+  postgres_data:
+
+networks:
+  demo-network:
+    driver: bridge

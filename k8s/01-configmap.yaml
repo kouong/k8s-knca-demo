@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: task-notes-config
+  namespace: k8s-kcna-demo
+  labels:
+    app: task-notes
+    component: shared-config
+data:
+  # Non-sensitive values belong in a ConfigMap.
+  APP_ENV: kubernetes
+  DB_HOST: postgres-service
+  DB_PORT: "5432"
+  DB_NAME: tasknotes
